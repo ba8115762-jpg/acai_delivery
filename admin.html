@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - Açaí Delivery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+
+        .admin-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .admin-nav {
+            background: #34495e;
+            padding: 15px 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: #1abc9c;
+            border-color: #1abc9c;
+        }
+
+        .admin-content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        /* =============== TABELA =============== */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .products-table th,
+        .products-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .products-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .product-image-small {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #eee;
+        }
+
+        .product-price {
+            font-weight: 700;
+            color: #27ae60;
+        }
+
+        .btn-editar {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* =============== FORMULÁRIO =============== */
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .imagem-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 10px;
+            border: 2px dashed #ddd;
+            display: none;
+        }
+
+        .btn-upload {
+            background: #9b59b6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-salvar {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        /* =============== MENSAGENS =============== */
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* =============== RESPONSIVO =============== */
+        @media (max-width: 768px) {
+            .admin-content {
+                padding: 15px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>🍨 Painel Administrativo - Açaí Delivery</h1>
+            <p>Gerencie preços, disponibilidade e imagens dos produtos</p>
+        </div>
+
+        <div class="admin-nav">
+            <button class="nav-btn active" onclick="mostrarSecao('produtos')">📋 Ver Produtos</button>
+            <button class="nav-btn" onclick="mostrarSecao('editar')">✏️ Editar Produto</button>
+        </div>
+
+        <div class="admin-content">
+            <!-- Seção: Lista de Produtos -->
+            <div id="secao-produtos" class="secao">
+                <h2>📋 Todos os Produtos</h2>
+                <div class="message" id="mensagem-produtos"></div>
+                <div class="table-container">
+                    <table class="products-table" id="tabela-produtos">
+                        <thead>
+                            <tr>
+                                <th>Imagem</th>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th>Tamanho</th>
+                                <th>Preço</th>
+                                <th>Status</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-produtos">
+                            <!-- Produtos carregados por JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Seção: Editar Produto -->
+            <div id="secao-editar" class="secao" style="display: none;">
+                <h2>✏️ Editar Produto</h2>
+                <div class="message" id="mensagem-editar"></div>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="produto-select">Selecione o Produto:</label>
+                        <select id="produto-select" class="form-control" onchange="carregarDetalhesProduto()">
+                            <option value="">Selecione um produto...</option>
+                        </select>
+                    </div>
+
+                    <div id="formulario-edicao" style="display: none;">
+                        <div class="form-group">
+                            <label>Nome do Produto:</label>
+                            <input type="text" id="edit-nome" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Preço (R$):</label>
+                            <input type="number" id="edit-preco" class="form-control" step="0.01" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Imagem Atual:</label>
+                            <div id="imagem-atual-container">
+                                <!-- Imagem será carregada aqui -->
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nova-imagem">Alterar Imagem:</label>
+                            <input type="file" id="nova-imagem" class="form-control" accept="image/*" 
+                                   onchange="previewImagem(event)">
+                            <small>Formatos: JPG, PNG, GIF. Tamanho máximo: 5MB.</small>
+                            <img id="imagem-preview" class="imagem-preview" alt="Pré-visualização">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Disponibilidade:</label>
+                            <div style="display: flex; gap: 20px; align-items: center;">
+                                <label>
+                                    <input type="radio" name="disponivel" value="true" checked> Disponível
+                                </label>
+                                <label>
+                                    <input type="radio" name="disponivel" value="false"> Indisponível
+                                </label>
+                            </div>
+                        </div>
+
+                        <button class="btn-salvar" onclick="salvarAlteracoes()">💾 SALVAR ALTERAÇÕES</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============== VARIÁVEIS ===============
+        let produtos = [];
+        let produtoEditando = null;
+
+        // =============== FUNÇÕES DE NAVEGAÇÃO ===============
+        function mostrarSecao(secaoId) {
+            // Esconder todas as seções
+            document.querySelectorAll('.secao').forEach(secao => {
+                secao.style.display = 'none';
+            });
+            
+            // Remover active de todos os botões
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar seção selecionada
+            document.getElementById(`secao-${secaoId}`).style.display = 'block';
+            
+            // Ativar botão clicado
+            event.target.classList.add('active');
+            
+            // Carregar dados da seção
+            if (secaoId === 'produtos') {
+                carregarProdutos();
+            }
+        }
+
+        // =============== CARREGAR PRODUTOS ===============
+        async function carregarProdutos() {
+            try {
+                const response = await fetch('/api/produtos');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Transformar objeto em array
+                    const todosProdutos = [];
+                    for (const [categoria, prods] of Object.entries(data.produtos)) {
+                        prods.forEach(prod => {
+                            prod.categoriaNome = categoria;
+                            todosProdutos.push(prod);
+                        });
+                    }
+                    
+                    produtos = todosProdutos.sort((a, b) => a.ordem - b.ordem);
+                    renderizarProdutos();
+                    popularSelectProdutos();
+                }
+            } catch (error) {
+                mostrarMensagem('produtos', 'Erro ao carregar produtos: ' + error.message, 'error');
+            }
+        }
+
+        function renderizarProdutos() {
+            const container = document.getElementById('lista-produtos');
+            
+            if (produtos.length === 0) {
+                container.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:#666;">Nenhum produto cadastrado.</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            
+            produtos.forEach(produto => {
+                const imagemUrl = produto.imagem || 'https://images.unsplash.com/photo-1570196911496-66bd58a5b7b4?w=100&h=100&fit=crop';
+                
+                html += `
+                    <tr>
+                        <td>
+                            <img src="${imagemUrl}" 
+                                 class="product-image-small"
+                                 onerror="this.src='https://images.unsplash.com/photo-1570196911496-66bd58a5b7b4?w=100&h=100&fit=crop'">
+                        </td>
+                        <td><strong>${produto.nome}</strong></td>
+                        <td>${produto.categoriaNome}</td>
+                        <td>${produto.tamanho || '-'}</td>
+                        <td class="product-price">R$ ${produto.preco.toFixed(2)}</td>
+                        <td>
+                            <span style="color: ${produto.disponivel ? '#27ae60' : '#e74c3c'}; font-weight:bold;">
+                                ${produto.disponivel ? '✔ Disponível' : '✖ Indisponível'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn-editar" onclick="editarProduto(${produto.id})">
+                                Editar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // =============== EDIÇÃO DE PRODUTOS ===============
+        function popularSelectProdutos() {
+            const select = document.getElementById('produto-select');
+            select.innerHTML = '<option value="">Selecione um produto...</option>';
+            
+            produtos.sort((a, b) => a.nome.localeCompare(b.nome)).forEach(prod => {
+                select.innerHTML += `<option value="${prod.id}">${prod.nome} - R$ ${prod.preco.toFixed(2)}</option>`;
+            });
+        }
+
+        function carregarDetalhesProduto() {
+            const select = document.getElementById('produto-select');
+            const produtoId = parseInt(select.value);
+            
+            if (!produtoId) {
+                document.getElementById('formulario-edicao').style.display = 'none';
+                return;
+            }
+            
+            produtoEditando = produtos.find(p => p.id === produtoId);
+            if (!produtoEditando) return;
+            
+            // Preencher formulário
+            document.getElementById('edit-nome').value = produtoEditando.nome;
+            document.getElementById('edit-preco').value = produtoEditando.preco;
+            
+            // Configurar disponibilidade
+            const radios = document.getElementsByName('disponivel');
+            radios.forEach(radio => {
+                radio.checked = radio.value === produtoEditando.disponivel.toString();
+            });
+            
+            // Mostrar imagem atual
+            const imagemContainer = document.getElementById('imagem-atual-container');
+            if (produtoEditando.imagem) {
+                imagemContainer.innerHTML = `
+                    <div style="margin-top:10px;">
+                        <img src="${produtoEditando.imagem}" 
+                             style="max-width:200px; max-height:200px; border-radius:10px; border:2px solid #ddd;"
+                             onerror="this.style.display='none'">
+                        <div style="font-size:12px; color:#666; margin-top:5px;">Imagem atual</div>
+                    </div>
+                `;
+            } else {
+                imagemContainer.innerHTML = '<div style="color:#666; margin-top:10px;">Nenhuma imagem cadastrada</div>';
+            }
+            
+            // Limpar preview
+            document.getElementById('imagem-preview').style.display = 'none';
+            document.getElementById('nova-imagem').value = '';
+            
+            document.getElementById('formulario-edicao').style.display = 'block';
+        }
+
+        function previewImagem(event) {
+            const preview = document.getElementById('imagem-preview');
+            const file = event.target.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        async function salvarAlteracoes() {
+            if (!produtoEditando) {
+                alert('Selecione um produto primeiro!');
+                return;
+            }
+            
+            const nome = document.getElementById('edit-nome').value;
+            const preco = parseFloat(document.getElementById('edit-preco').value);
+            const disponivel = document.querySelector('input[name="disponivel"]:checked').value === 'true';
+            const imagemInput = document.getElementById('nova-imagem');
+            
+            if (!nome || isNaN(preco)) {
+                mostrarMensagem('editar', 'Preencha nome e preço corretamente!', 'error');
+                return;
+            }
+            
+            // Preparar dados
+            const dados = {
+                nome: nome,
+                preco: preco,
+                disponivel: disponivel,
+                categoria_id: produtoEditando.categoria_id,
+                tamanho: produtoEditando.tamanho,
+                tipo: produtoEditando.tipo,
+                ordem: produtoEditando.ordem
+            };
+            
+            // Se houver nova imagem, converter para base64
+            if (imagemInput.files && imagemInput.files[0]) {
+                try {
+                    const imagemBase64 = await converterImagemParaBase64(imagemInput.files[0]);
+                    dados.imagem = imagemBase64;
+                } catch (error) {
+                    console.error('Erro ao converter imagem:', error);
+                }
+            }
+            
+            try {
+                const response = await fetch(`/api/produto/${produtoEditando.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dados)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarMensagem('editar', '✅ Produto atualizado com sucesso!', 'success');
+                    
+                    // Atualizar lista
+                    setTimeout(() => {
+                        carregarProdutos();
+                        document.getElementById('produto-select').value = '';
+                        document.getElementById('formulario-edicao').style.display = 'none';
+                        mostrarSecao('produtos');
+                    }, 1500);
+                } else {
+                    mostrarMensagem('editar', '❌ Erro: ' + data.error, 'error');
+                }
+            } catch (error) {
+                mostrarMensagem('editar', '❌ Erro de conexão: ' + error.message, 'error');
+            }
+        }
+
+        function converterImagemParaBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    resolve(e.target.result);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function editarProduto(produtoId) {
+            mostrarSecao('editar');
+            
+            // Esperar um pouco para garantir que o DOM foi atualizado
+            setTimeout(() => {
+                const select = document.getElementById('produto-select');
+                select.value = produtoId;
+                select.dispatchEvent(new Event('change'));
+            }, 100);
+        }
+
+        // =============== FUNÇÕES UTILITÁRIAS ===============
+        function mostrarMensagem(secao, texto, tipo) {
+            const elemento = document.getElementById(`mensagem-${secao}`);
+            elemento.textContent = texto;
+            elemento.className = `message ${tipo}`;
+            elemento.style.display = 'block';
+            
+            setTimeout(() => {
+                elemento.style.display = 'none';
+            }, 5000);
+        }
+
+        // =============== INICIALIZAÇÃO ===============
+        async function iniciar() {
+            await carregarProdutos();
+            console.log('✅ Painel Admin carregado!');
+        }
+
+        document.addEventListener('DOMContentLoaded', iniciar);
+    </script>
+</body>
+</html>

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Açaí Delivery - Cardápio Online</title>
+    <style>
+        /* =============== RESET & BASE =============== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* =============== HEADER =============== */
+        .header {
+            background: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .logo h1 {
+            color: #2575fc;
+            font-size: 32px;
+        }
+
+        .logo span {
+            color: #6a11cb;
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        /* =============== HERO =============== */
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+            color: white;
+        }
+
+        .hero h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* =============== MENU SECTIONS =============== */
+        .menu-section {
+            background: white;
+            border-radius: 15px;
+            margin: 20px auto;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            max-width: 1000px;
+        }
+
+        .section-title {
+            color: #6a11cb;
+            border-left: 5px solid #2575fc;
+            padding-left: 15px;
+            margin-bottom: 25px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* =============== PRODUTOS PRINCIPAIS COM IMAGENS =============== */
+        .produtos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .produto-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .produto-card:hover {
+            border-color: #6a11cb;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(106, 17, 203, 0.2);
+        }
+
+        .produto-card.selecionado {
+            border-color: #2575fc;
+            background: #e8f4ff;
+        }
+
+        .produto-imagem {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 2px solid #eee;
+        }
+
+        .produto-info {
+            padding: 20px;
+        }
+
+        .produto-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .produto-nome {
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+
+        .produto-tamanho {
+            display: inline-block;
+            background: #2575fc;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .produto-preco {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+
+        .btn-selecionar {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-selecionar:hover {
+            opacity: 0.9;
+        }
+
+        .btn-selecionar.selecionado {
+            background: #27ae60;
+        }
+
+        /* =============== FRUTAS & INGREDIENTES =============== */
+        .selecionaveis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .selecionavel-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .selecionavel-card:hover {
+            border-color: #6a11cb;
+        }
+
+        .selecionavel-card.selecionado {
+            border-color: #2575fc;
+            background: #e8f4ff;
+        }
+
+        .selecionavel-imagem {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            border: 2px solid #eee;
+        }
+
+        .selecionavel-nome {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .selecionavel-preco {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* =============== REGRAS =============== */
+        .regras-box {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .regras-box h4 {
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+
+        /* =============== RESUMO PEDIDO =============== */
+        .resumo-pedido {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 1000px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .resumo-title {
+            color: #6a11cb;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .total-pedido {
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #6a11cb;
+            color: #2c3e50;
+        }
+
+        .total-valor {
+            color: #27ae60;
+        }
+
+        /* =============== WHATSAPP BUTTON =============== */
+        .whatsapp-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 20px rgba(37, 211, 102, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .btn-whatsapp:hover {
+            transform: scale(1.05);
+        }
+
+        /* =============== LOADING & MENSAGENS =============== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .mensagem-erro {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px;
+        }
+
+        /* =============== RESPONSIVO =============== */
+        @media (max-width: 768px) {
+            .produtos-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .selecionaveis-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .logo h1 {
+                font-size: 24px;
+            }
+            
+            .hero h2 {
+                font-size: 28px;
+            }
+            
+            .produto-imagem {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>🍨 <span>AÇAÍ ALC</span> DELIVERY</h1>
+            </div>
+            <div class="info-bar">
+                <div>⏰ Aberto: 10h às 22h</div>
+                <div>📞 (11) 959958136</div>
+                <div>🚚 Entrega Grátis no predio </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="container">
+            <h2>O Melhor Açaí da Cidade!</h2>
+            <p>Peça online e receba em casa</p>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        🍨 Carregando cardápio...
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div id="conteudo" style="display: none;">
+        <!-- Seções serão adicionadas dinamicamente -->
+    </div>
+
+    <!-- Resumo do Pedido -->
+    <div class="resumo-pedido" id="resumoPedido" style="display: none;">
+        <h3 class="resumo-title">📋 SEU PEDIDO</h3>
+        <div id="itensPedido">
+            <!-- Itens serão adicionados aqui -->
+        </div>
+        <div class="total-pedido">
+            <span>TOTAL:</span>
+            <span class="total-valor" id="totalPedido">R$ 0,00</span>
+        </div>
+    </div>
+
+    <!-- WhatsApp Button -->
+    <div class="whatsapp-section" id="whatsappSection" style="display: none;">
+        <button class="btn-whatsapp" onclick="enviarWhatsApp()">
+            <span>📱</span> FINALIZAR PEDIDO NO WHATSAPP
+        </button>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // =============== CONFIGURAÇÕES ===============
+        const WHATSAPP_NUMERO = "5511959958136"; // COLOQUE SEU NÚMERO AQUI!
+
+        // =============== VARIÁVEIS GLOBAIS ===============
+        let produtosData = {};
+        let regras = {};
+        let pedido = {
+            principal: null,
+            frutas: [],
+            ingredientes: []
+        };
+
+        // =============== FUNÇÕES DE CARREGAMENTO ===============
+        async function carregarCardapio() {
+            try {
+                const response = await fetch('/api/produtos');
+                const data = await response.json();
+                
+                if (data.success) {
+                    produtosData = data.produtos;
+                    regras = data.regras;
+                    renderizarCardapio();
+                } else {
+                    mostrarErro('Erro ao carregar cardápio: ' + data.error);
+                }
+            } catch (error) {
+                mostrarErro('Erro de conexão: ' + error.message);
+            }
+        }
+
+        function mostrarErro(mensagem) {
+            const loading = document.getElementById('loading');
+            loading.innerHTML = `<div class="mensagem-erro">${mensagem}</div>`;
+        }
+
+        function renderizarCardapio() {
+            const conteudo = document.getElementById('conteudo');
+            const loading = document.getElementById('loading');
+            
+            loading.style.display = 'none';
+            conteudo.style.display = 'block';
+            
+            let html = '';
+            
+            // Renderizar cada categoria
+            for (const [categoriaNome, produtos] of Object.entries(produtosData)) {
+                if (produtos.length === 0) continue;
+                
+                let produtosHtml = '';
+                
+                produtos.forEach(produto => {
+                    const isPrincipal = produto.tipo === 'principal';
+                    const isSelecionado = isPrincipal ? 
+                        (pedido.principal && pedido.principal.id === produto.id) :
+                        pedido[produto.tipo + 's'].some(p => p.id === produto.id);
+                    
+                    if (isPrincipal) {
+                        // Card com imagem grande para produtos principais
+                        produtosHtml += `
+                            <div class="produto-card ${isSelecionado ? 'selecionado' : ''}" 
+                                 onclick="selecionarProduto(${produto.id}, '${produto.tipo}')">
+                                
+                                <img src="${produto.imagem || 'https://images.unsplash.com/photo-1570196911496-66bd58a5b7b4?w=400&h=300&fit=crop'}" 
+                                     alt="${produto.nome}" 
+                                     class="produto-imagem"
+                                     onerror="this.src='https://images.unsplash.com/photo-1570196911496-66bd58a5b7b4?w=400&h=300&fit=crop'">
+                                
+                                <div class="produto-info">
+                                    <div class="produto-header">
+                                        <div>
+                                            <div class="produto-nome">${produto.nome}</div>
+                                            ${produto.tamanho ? `<div class="produto-tamanho">${produto.tamanho}</div>` : ''}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="produto-preco">R$ ${produto.preco.toFixed(2)}</div>
+                                    
+                                    <button class="btn-selecionar ${isSelecionado ? 'selecionado' : ''}">
+                                        ${isSelecionado ? '✓ SELECIONADO' : 'SELECIONAR ESTE AÇAÍ'}
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        // Card pequeno para frutas e ingredientes
+                        produtosHtml += `
+                            <div class="selecionavel-card ${isSelecionado ? 'selecionado' : ''}" 
+                                 onclick="selecionarProduto(${produto.id}, '${produto.tipo}')">
+                                
+                                <img src="${produto.imagem || 'https://images.unsplash.com/photo-1540420828647-6f35c6c5c955?w=150&h=150&fit=crop'}" 
+                                     alt="${produto.nome}" 
+                                     class="selecionavel-imagem"
+                                     onerror="this.src='https://images.unsplash.com/photo-1540420828647-6f35c6c5c955?w=150&h=150&fit=crop'">
+                                
+                                <div class="selecionavel-nome">${produto.nome}</div>
+                                <div class="selecionavel-preco">
+                                    ${produto.preco === 0 ? 'GRÁTIS' : `R$ ${produto.preco.toFixed(2)}`}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                // Layout grid baseado no tipo
+                const gridClass = produtos[0].tipo === 'principal' ? 'produtos-grid' : 'selecionaveis-grid';
+                const icone = produtos[0].tipo === 'principal' ? '🍨' : 
+                              produtos[0].tipo === 'fruta' ? '🍓' : '🥜';
+                
+                html += `
+                    <div class="menu-section">
+                        <h3 class="section-title">${icone} ${categoriaNome}</h3>
+                        <div class="${gridClass}">
+                            ${produtosHtml}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Adicionar regras
+            html += `
+                <div class="menu-section">
+                    <div class="regras-box">
+                        <h4>⚠️ IMPORTANTE - REGRAS DO PEDIDO:</h4>
+                        <ul>
+                            <li>Escolha 1 opção de Açaí, Cupuaçu ou Açaí com Nutella</li>
+                            <li>Frutos e ingredientes são <strong>GRÁTIS ATÉ ${regras.ingredientes_gratis} ITENS</strong></li>
+                            <li>A partir do ${regras.ingredientes_gratis + 1}º item, será cobrado <strong>R$ ${regras.valor_adicional.toFixed(2)} por item adicional</strong></li>
+                            <li>Exemplo: 6 ingredientes = 2 pagos (R$ ${(regras.valor_adicional * 2).toFixed(2)})</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            conteudo.innerHTML = html;
+            atualizarResumo();
+        }
+
+        // =============== FUNÇÕES DE SELEÇÃO ===============
+        function selecionarProduto(produtoId, tipo) {
+            // Encontrar o produto
+            let produtoEncontrado = null;
+            
+            for (const [categoria, produtos] of Object.entries(produtosData)) {
+                const produto = produtos.find(p => p.id === produtoId);
+                if (produto) {
+                    produtoEncontrado = produto;
+                    break;
+                }
+            }
+            
+            if (!produtoEncontrado) return;
+            
+            // Se for principal, substitui o atual
+            if (tipo === 'principal') {
+                pedido.principal = produtoEncontrado;
+            } 
+            // Se for fruta ou ingrediente, alterna seleção
+            else if (tipo === 'fruta' || tipo === 'ingrediente') {
+                const lista = pedido[tipo + 's'];
+                const index = lista.findIndex(p => p.id === produtoId);
+                
+                if (index === -1) {
+                    lista.push(produtoEncontrado);
+                } else {
+                    lista.splice(index, 1);
+                }
+            }
+            
+            renderizarCardapio();
+        }
+
+        // =============== CÁLCULO DO PEDIDO ===============
+        function calcularTotal() {
+            let total = 0;
+            
+            // Adicionar produto principal
+            if (pedido.principal) {
+                total += pedido.principal.preco;
+            }
+            
+            // Calcular ingredientes extras
+            const totalIngredientes = pedido.frutas.length + pedido.ingredientes.length;
+            const ingredientesExtras = Math.max(0, totalIngredientes - regras.ingredientes_gratis);
+            const valorExtras = ingredientesExtras * regras.valor_adicional;
+            
+            total += valorExtras;
+            
+            return {
+                total: total,
+                ingredientesExtras: ingredientesExtras,
+                valorExtras: valorExtras,
+                totalIngredientes: totalIngredientes
+            };
+        }
+
+        function atualizarResumo() {
+            const resumo = document.getElementById('resumoPedido');
+            const whatsappSection = document.getElementById('whatsappSection');
+            const itensPedido = document.getElementById('itensPedido');
+            const totalPedido = document.getElementById('totalPedido');
+            
+            const calculo = calcularTotal();
+            
+            // Mostrar/ocultar resumo
+            if (pedido.principal) {
+                resumo.style.display = 'block';
+                whatsappSection.style.display = 'block';
+            } else {
+                resumo.style.display = 'none';
+                whatsappSection.style.display = 'none';
+                return;
+            }
+            
+            let html = '';
+            
+            // Produto principal com imagem
+            html += `
+                <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px; padding-bottom:15px; border-bottom:1px solid #eee;">
+                    <img src="${pedido.principal.imagem || 'https://images.unsplash.com/photo-1570196911496-66bd58a5b7b4?w=80&h=80&fit=crop'}" 
+                         style="width:60px; height:60px; border-radius:10px; object-fit:cover;"
+                         onerror="this.src='https://images.unsplash.com/photo-1570196911496-66bd58a5b7b4?w=80&h=80&fit=crop'">
+                    <div style="flex:1;">
+                        <div style="font-weight:bold; color:#2c3e50;">${pedido.principal.nome}</div>
+                        <div style="color:#27ae60; font-weight:bold;">R$ ${pedido.principal.preco.toFixed(2)}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Frutas
+            if (pedido.frutas.length > 0) {
+                html += `<div style="margin:10px 0; color:#666;">Frutas:</div>`;
+                pedido.frutas.forEach(fruta => {
+                    html += `
+                        <div style="display:flex; justify-content:space-between; padding:5px 0;">
+                            <div>+ ${fruta.nome}</div>
+                            <div style="color:#27ae60;">GRÁTIS</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Ingredientes
+            if (pedido.ingredientes.length > 0) {
+                html += `<div style="margin:10px 0; color:#666;">Ingredientes:</div>`;
+                pedido.ingredientes.forEach(ing => {
+                    html += `
+                        <div style="display:flex; justify-content:space-between; padding:5px 0;">
+                            <div>+ ${ing.nome}</div>
+                            <div style="color:#27ae60;">GRÁTIS</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Ingredientes extras (se houver)
+            if (calculo.ingredientesExtras > 0) {
+                html += `
+                    <div style="margin-top:15px; padding-top:15px; border-top:1px solid #eee;">
+                        <div style="display:flex; justify-content:space-between; color:#e74c3c;">
+                            <div>${calculo.ingredientesExtras} ingrediente(s) extra</div>
+                            <div>R$ ${calculo.valorExtras.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            itensPedido.innerHTML = html;
+            totalPedido.textContent = `R$ ${calculo.total.toFixed(2)}`;
+        }
+
+        // =============== WHATSAPP ===============
+        function enviarWhatsApp() {
+            if (!pedido.principal) {
+                alert('Selecione um produto principal primeiro!');
+                return;
+            }
+            
+            const calculo = calcularTotal();
+            
+            // Montar mensagem
+            let mensagem = `*🍨 PEDIDO - AÇAÍ DELIVERY*%0A%0A`;
+            mensagem += `*Produto Principal:*%0A`;
+            mensagem += `• ${pedido.principal.nome} - R$ ${pedido.principal.preco.toFixed(2)}%0A%0A`;
+            
+            if (pedido.frutas.length > 0) {
+                mensagem += `*Frutas:*%0A`;
+                pedido.frutas.forEach(fruta => {
+                    mensagem += `• ${fruta.nome}%0A`;
+                });
+                mensagem += `%0A`;
+            }
+            
+            if (pedido.ingredientes.length > 0) {
+                mensagem += `*Ingredientes:*%0A`;
+                pedido.ingredientes.forEach(ing => {
+                    mensagem += `• ${ing.nome}%0A`;
+                });
+                mensagem += `%0A`;
+            }
+            
+            if (calculo.ingredientesExtras > 0) {
+                mensagem += `*Ingredientes Extras:*%0A`;
+                mensagem += `• ${calculo.ingredientesExtras} item(s) - R$ ${calculo.valorExtras.toFixed(2)}%0A%0A`;
+            }
+            
+            mensagem += `*RESUMO DO PEDIDO:*%0A`;
+            mensagem += `Itens: ${1 + pedido.frutas.length + pedido.ingredientes.length}%0A`;
+            mensagem += `Ingredientes grátis: ${Math.min(calculo.totalIngredientes, regras.ingredientes_gratis)}%0A`;
+            mensagem += `Ingredientes extras: ${calculo.ingredientesExtras}%0A`;
+            mensagem += `*TOTAL: R$ ${calculo.total.toFixed(2)}*%0A%0A`;
+            
+            mensagem += `*DADOS DO CLIENTE:*%0A`;
+            mensagem += `Nome: _______________%0A`;
+            mensagem += `Endereço: _______________%0A`;
+            mensagem += `Telefone: _______________%0A`;
+            mensagem += `Forma de Pagamento: ▢ Dinheiro ▢ Cartão ▢ PIX%0A%0A`;
+            mensagem += `Observações: _______________%0A`;
+            
+            // Abrir WhatsApp
+            window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${mensagem}`, '_blank');
+            
+            // Confirmar envio
+            if (confirm('Pedido enviado para o WhatsApp! Complete seus dados.\n\nDeseja limpar o pedido atual?')) {
+                pedido = { principal: null, frutas: [], ingredientes: [] };
+                renderizarCardapio();
+            }
+        }
+
+        // =============== INICIALIZAÇÃO ===============
+        document.addEventListener('DOMContentLoaded', carregarCardapio);
+    </script>
+</body>
+</html>
